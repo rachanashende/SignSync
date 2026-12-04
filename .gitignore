@@ -6,3 +6,7 @@ __pycache__/
 data/
 .pytest_cache/
 node_modules/
+
+desktop.ini
+extension/vendor/
+extension/models/
