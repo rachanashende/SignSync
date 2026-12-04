@@ -1,0 +1,41 @@
+{
+  "functions": [
+    {
+      "source": "scripts/export_integration_samples.py",
+      "source_sha256": "e28c285812c3e6f3f7bdd84e1522265eb2c4edc10b0dcc9f7ec8a5bd910f46be",
+      "function": "frame_features",
+      "adaptation": "none"
+    },
+    {
+      "source": "scripts/export_integration_samples.py",
+      "source_sha256": "e28c285812c3e6f3f7bdd84e1522265eb2c4edc10b0dcc9f7ec8a5bd910f46be",
+      "function": "resample_slots",
+      "adaptation": "none"
+    },
+    {
+      "source": "scripts/export_integration_samples.py",
+      "source_sha256": "e28c285812c3e6f3f7bdd84e1522265eb2c4edc10b0dcc9f7ec8a5bd910f46be",
+      "function": "convert_sequence",
+      "adaptation": "none"
+    },
+    {
+      "source": "scripts/prepare_gru_dataset.py",
+      "source_sha256": "141f83b29ee52ab50f1ead91bec1269b996693a1c39112a77ec7ee94a9c8b21f",
+      "function": "validate_features",
+      "adaptation": "Only replace integration.MASK_COLUMNS with identical local MASK_COLUMNS"
+    },
+    {
+      "source": "scripts/shoulder_xy_features.py",
+      "source_sha256": "5643531bfe62b5653ba5dd99b4c44efd2ee00d8ea39aac6511a5e784594329c0",
+      "function": "transform_sequence",
+      "adaptation": "none"
+    },
+    {
+      "source": "scripts/shoulder_xy_features.py",
+      "source_sha256": "5643531bfe62b5653ba5dd99b4c44efd2ee00d8ea39aac6511a5e784594329c0",
+      "function": "validate_transform",
+      "adaptation": "none"
+    }
+  ],
+  "numerical_changes": "NONE; namespace adaptation only; original equivalence tested on8 real TRAIN/VAL sources"
+}

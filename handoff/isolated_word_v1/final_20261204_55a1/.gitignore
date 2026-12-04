@@ -1,0 +1,9 @@
+LOCAL_ONLY/
+__pycache__/
+*.npy
+*.npz
+*.bin
+*.keras
+*.task
+model.json
+saved_model/

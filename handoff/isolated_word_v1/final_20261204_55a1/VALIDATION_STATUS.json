@@ -1,0 +1,39 @@
+{
+  "scope": "EXPERIMENTAL_ISOLATED_WORD_BASELINE_ONLY",
+  "representation": "ASL_CITIZEN_40_SHOULDER_XY_v1-PROVISIONAL",
+  "status_date": "2026-12-04",
+  "source_checkpoint_sha256": "ea53c031581b54d71ed8e2cc17e6f122ba62d3b8e905c9fbf3d11a6472bb9efd",
+  "ordered_labels_sha256": "3c319a5129d435a54dd9f5e0d99a17c29552bcd8a6b1488f8c815c254555329c",
+  "fixtures": {
+    "count": 8,
+    "provenance": "original_consented_webcam",
+    "sharing": "TEAM_ONLY",
+    "included_in_public_package": false
+  },
+  "preprocessing_python": "PREVIOUSLY_VERIFIED_BITWISE_ON_8_FIXTURES",
+  "member3_js_preprocessing": "PENDING",
+  "chrome_extension": "PENDING",
+  "model_inference": {
+    "python_savedmodel": "PASS",
+    "node_cpu": "PASS",
+    "edge_cpu": "PASS",
+    "edge_webgl": "PASS",
+    "fixture_count": 8,
+    "tested_batches": [
+      1,
+      8
+    ],
+    "python_atol": 1e-06,
+    "python_rtol": 1e-05,
+    "js_atol": 0.0001,
+    "js_rtol": 0.0001,
+    "maximum_absolute_error": {
+      "python": 3.5762786865234375e-07,
+      "node_cpu": 2.682209014892578e-07,
+      "edge_cpu": 2.682209014892578e-07,
+      "edge_webgl": 2.980232238769531e-07
+    }
+  },
+  "model_redistribution": "UNRESOLVED_KEEP_WEIGHTS_LOCAL",
+  "historic_labels_status": "labels.json copied byte-identically; its old status text is historical metadata. This file records current verification scope."
+}
