@@ -1,104 +1,112 @@
-# Vision AI - Member 3 pipeline
+# Vision AI
 
-Real-time American Sign Language captioning for video conferencing using
-MediaPipe and deep learning. This repository holds **Member 3's part**:
-landmark validation, the rolling sequence buffer, and prediction filtering,
-implemented in both Python (training/offline checks) and JavaScript (the
-Chrome extension) with a test that keeps the two identical.
+Real-time American Sign Language (ASL) captioning for video conferencing, using MediaPipe and deep learning.
 
-Dataset, landmark extraction and model training (Member 1) and the Chrome
-extension UI (Member 2) are separate. Assumptions about their interfaces are
-listed in [INTERFACES.md](INTERFACES.md) and are **provisional until confirmed**.
+Vision AI is a Chrome extension that recognizes ASL signs from the user's webcam during a Google Meet call and shows them as live captions. Landmark extraction and model inference are designed to run on the user's own device, so no video or landmark data needs to be sent to a server.
 
-## What is here
+> **Status: work in progress.** This is a college mini project (BMS Institute of Technology and Management, CSE, 2026-27). See [Project status](#project-status) for what exists today. Performance figures below are targets, not measured results.
 
-| Piece | Python | JavaScript | Purpose |
-|---|---|---|---|
-| Settings | `config.py` | `js/config.js` | Frame/feature counts, window, thresholds (keep in sync) |
-| Frame + sequence validation | `validation.py` | `sanitizeFrame` in `js/sequence_buffer.js` | Reject bad frames, fill stray NaN/inf, check final `(60, 149)` float32 shape |
-| Rolling buffer | `sequence_buffer.py` | `js/sequence_buffer.js` | Keep last 4 s of frames, resample to 60 frames |
-| Prediction filter | `prediction_filter.py` | `js/prediction_filter.js` | Index -> label, confidence threshold, 3-in-a-row stability, duplicate suppression |
-| Parity check | `tools/make_parity_fixtures.py` | `js/parity.test.js` | Same inputs must give the same outputs in both languages |
-| CLI check | `validate_sequence.py` | | Validate a saved `.npy` sequence |
+## Why
 
-## Setup
+Video platforms caption speech automatically, but none of them recognize or caption sign language. A Deaf ASL user currently has to book an interpreter or type in chat. Public ASL recognition projects mostly stop at a webcam demo, so this project focuses on carrying the pipeline through to a working integration inside a live call.
 
-```bash
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+## How it works
+
+```
+Webcam -> MediaPipe landmarks -> Validation + rolling buffer -> Sequence prep (60 x 149)
+       -> GRU model (TensorFlow.js) -> Prediction filtering -> Caption overlay in Google Meet
 ```
 
-Node 18+ is needed only for the JavaScript tests (no npm packages required).
+1. **Video capture**: the extension reads the webcam feed in the call tab.
+2. **Landmark extraction**: MediaPipe extracts hand, body and face landmarks per frame.
+3. **Validation and buffering**: frames are checked for wrong dimensions, missing values, NaNs and infinities, then added to a rolling buffer of about four seconds.
+4. **Sequence preparation**: the buffer is resampled to a fixed sequence, planned as 60 frames x 149 features. The Python (training) and JavaScript (inference) code must use identical logic.
+5. **Model inference**: a GRU classifier, converted to TensorFlow.js, returns a prediction message `{label, confidence, timestamp}`.
+6. **Prediction filtering**: a confidence threshold, a stability check (provisionally 3 consecutive matching predictions) and duplicate suppression decide what is shown as a caption.
 
-## Run the tests
+### Planned differentiators
 
-```bash
-python -m pytest                   # Python: validation, buffer, filter
-python tools/make_parity_fixtures.py   # regenerate fixtures after changing logic
-cd js && node --test               # JavaScript unit tests + Python/JS parity
-```
+- On-device inference (MediaPipe and TensorFlow.js in the browser, no server).
+- A finished live Google Meet integration, not just a webcam demo.
+- Fingerspelling fallback for signs outside the trained vocabulary (to be confirmed with the team).
 
-## Usage
+### Targets
 
-### Python
+- Inference roughly every 350 ms.
+- About 15 FPS frame processing.
 
-```python
-from sequence_buffer import RollingBuffer
-from prediction_filter import LabelMap, PredictionFilter, probs_to_prediction
+These are goals to measure during testing. Actual results will be recorded here once available.
 
-buf = RollingBuffer()
-labels = LabelMap.from_json_file("labels.json")
-flt = PredictionFilter(ignore_labels={"<none>"})
+## Project status
 
-# for every landmark frame (149 numbers) and its timestamp in seconds:
-buf.push(frame, t)
-
-# about every 350 ms:
-seq = buf.get_sequence()                     # (60, 149) float32, or None if not ready
-if seq is not None:
-    probs = model.predict(seq[None])[0]      # softmax vector
-    pred = probs_to_prediction(probs, labels, t)
-    caption = flt.update(pred)               # str to display, or None
-```
-
-### JavaScript (extension)
-
-```js
-import { RollingBuffer } from './sequence_buffer.js';
-import { LabelMap, PredictionFilter, probsToPrediction } from './prediction_filter.js';
-
-const buf = new RollingBuffer();
-const labels = new LabelMap(await (await fetch('labels.json')).json());
-const flt = new PredictionFilter({ ignoreLabels: ['<none>'] });
-
-buf.push(frame, performance.now() / 1000);          // per landmark frame
-
-// about every 350 ms:
-const seq = buf.getSequence();                       // Float32Array(60*149) or null
-if (seq) {
-  const probs = model.predict(tf.tensor(seq, [1, 60, 149])).dataSync();
-  const caption = flt.update(probsToPrediction(probs, labels, performance.now() / 1000));
-  if (caption) showCaption(caption);
-}
-```
-
-## Behaviour summary
-
-- **Frames:** wrong shape or mostly NaN/inf -> rejected and counted (`buf.rejected`); a few bad values -> replaced by `0.0`; timestamps must not go backwards.
-- **Sequence:** last 4 s, 60 evenly spaced times, nearest frame (ties -> earlier), available once 2 s are buffered.
-- **Captions:** confidence >= 0.70, same label 3 times in a row, one caption per held sign, same caption not repeated within 2 s. Bad input never throws; it just breaks the streak.
-
-## Status
-
-| Area | State |
+| Stage | Status |
 |---|---|
-| Validation, buffer, filter (Python) | Done, 61 tests passing |
-| JavaScript port + Python/JS parity | Done, 17 tests passing |
-| Real landmark data | **Not validated yet** - waiting on Member 1 |
-| Real model input/output | **Untested** - waiting on Member 1 (tested with mock probabilities only) |
-| Extension integration, latency, live testing | Not started - needs Member 2 |
+| Repository and environment setup | Done |
+| Sequence shape/dtype check (`validate_sequence.py`) | Done, on dummy data only |
+| Real landmark validation | Not started (needs real data and the agreed feature layout) |
+| Rolling buffer and resampling | Not started |
+| Prediction filtering | Not started |
+| Model training and TensorFlow.js conversion | Not in this repository |
+| Chrome extension and caption overlay | Not in this repository |
+| Google Meet integration and testing | Not started |
 
-Tuning of thresholds and the resampling rule must be revisited once real data
-and a real model exist. Performance targets (about 15 FPS, inference roughly
-every 350 ms) are goals to measure, not results achieved.
+## Team
+
+| Name | Area |
+|---|---|
+| Rachana Shende | Backend: validation, sequence preparation, prediction filtering, integration |
+| Luzain Sara Mansoor | Frontend: Chrome extension, UI, caption overlay |
+| Vaishnavi H | Testing and datasets |
+
+Guide: Dr. Swetha M S.
+
+## Open decisions
+
+These need to be confirmed across the team before building against them:
+
+- Final model input shape (provisionally `(1, 60, 149)`) and feature ordering.
+- Landmark normalization and coordinate conventions.
+- How a missing or undetected landmark is represented.
+- How the four-second buffer is resampled to 60 frames.
+- Model output format and label mapping.
+- Where TensorFlow.js inference runs in the extension (for example an offscreen document).
+- Confidence threshold and stability-filter settings.
+
+## Getting started
+
+Requires Python 3.11 or later.
+
+```bash
+git clone https://github.com/rachanashende/vision-ai.git
+cd vision-ai
+
+python -m venv .venv
+# Windows:  .venv\Scripts\activate
+# macOS/Linux:  source .venv/bin/activate
+
+pip install -r requirements.txt
+python validate_sequence.py
+```
+
+Expected output ends with `Basic validation passed!`. At the moment this checks only that a dummy `(60, 149)` float32 array has the right shape, type and finite values.
+
+## Repository layout
+
+```
+vision-ai/
+├── validate_sequence.py   # sequence shape/dtype/finite-value check (dummy data)
+├── requirements.txt       # Python dependencies (NumPy so far)
+├── .gitignore
+└── README.md
+```
+
+## Related work
+
+- *Real Time Captioning of Sign Language Gestures in Video Meetings* (arXiv, 2025): a near-identical browser-extension approach.
+- VESIT (Mumbai) 2022 patent: a Chrome extension for Google Meet that translates signs to captions.
+- Open-source MediaPipe landmark-to-sequence models (BiLSTM, GRU, TFLite) for webcam ASL recognition.
+- Sign-Speak: a commercial ASL-English translation product, used as a quality reference.
+
+## Privacy
+
+The design keeps all processing on the user's device. This will be verified during testing, including checks that no video or landmark data is stored or transmitted, and the results documented here.
