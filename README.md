@@ -1,8 +1,8 @@
-# Vision AI
+# SignSync
 
 Real-time American Sign Language (ASL) captioning for video conferencing, using MediaPipe and deep learning.
 
-Vision AI is a Chrome extension that recognizes ASL signs from the user's webcam during a Google Meet call and shows them as live captions. Landmark extraction and model inference are designed to run on the user's own device, so no video or landmark data needs to be sent to a server.
+SignSync is a Chrome extension that recognizes ASL signs from the user's webcam during a Google Meet call and shows them as live captions. Landmark extraction and model inference are designed to run on the user's own device, so no video or landmark data needs to be sent to a server.
 
 > **Status: work in progress.** This is a college mini project (BMS Institute of Technology and Management, CSE, 2026-27). See [Project status](#project-status) for what exists today. Performance figures below are targets, not measured results.
 
