@@ -1,23 +1,27 @@
 import { FilesetResolver, HolisticLandmarker } from '../vendor/mediapipe/vision_bundle.mjs';
+import { preprocess } from '../lib/preprocess.js';
 
-const MAX_FRAMES = 300;
-const MAX_MS = 15000;
-const video = document.getElementById('video');
-const startButton = document.getElementById('start');
-const stopButton = document.getElementById('stop');
-const statusText = document.getElementById('status');
+const COUNTDOWN_MS = 2000;
+const RECORD_MS = 3000;
+const $ = (id) => document.getElementById(id);
+const video = $('video');
 
 let landmarker;
-let recording = false;
-let frames = [];
-let startedAt = 0;
 let lastStamp = 0;
+let take = null;
+let busy = true;
+const samples = [];
 
-function finish(message) {
-  recording = false;
-  startButton.disabled = false;
-  stopButton.disabled = true;
-  statusText.textContent = message;
+function setBusy(value, message) {
+  busy = value;
+  $('start').disabled = value;
+  $('undo').disabled = value || samples.length === 0;
+  $('save').disabled = value || samples.length === 0;
+  $('status').textContent = message;
+}
+
+function countFor(label) {
+  return samples.filter((s) => s.label === label).length;
 }
 
 function detect() {
@@ -31,41 +35,75 @@ function detect() {
   }
 }
 
+function toRaw(frames) {
+  const xyz = (points) => (points ? points.map((p) => [p.x, p.y, p.z]) : null);
+  return {
+    timestamps_ms: frames.map((f) => f.t),
+    inference_ok: frames.map((f) => f.ok),
+    left_hand_present: frames.map((f) => Boolean(f.left)),
+    right_hand_present: frames.map((f) => Boolean(f.right)),
+    pose_present: frames.map((f) => Boolean(f.pose)),
+    left_hand_landmarks: frames.map((f) => xyz(f.left)),
+    right_hand_landmarks: frames.map((f) => xyz(f.right)),
+    pose_landmarks: frames.map((f) => xyz(f.pose)),
+  };
+}
+
+function finishTake(label, frames) {
+  const withHands = frames.filter((f) => f.left || f.right).length;
+  if (frames.length === 0 || (label !== 'none' && withHands < frames.length / 3)) {
+    setBusy(false, `Rejected: hands seen in only ${withHands}/${frames.length} frames. Try again.`);
+    return;
+  }
+  const { final } = preprocess(toRaw(frames));
+  samples.push({ label, features: Array.from(final) });
+  setBusy(false, `Kept "${label}" #${countFor(label)} (${frames.length} frames, hands in ${withHands}). Total ${samples.length}.`);
+}
+
 function onFrame() {
   const found = detect();
-  const seen = `left:${found.left ? 'yes' : 'no'} right:${found.right ? 'yes' : 'no'} pose:${found.pose ? 'yes' : 'no'}`;
-  if (recording) {
-    const t = lastStamp - startedAt;
-    if (frames.length >= MAX_FRAMES || t > MAX_MS) {
-      frames = [];
-      finish('Too long: recording discarded.');
+  if (take) {
+    const t = lastStamp - take.startedAt;
+    if (t < 0) {
+      $('status').textContent = `Get ready... ${Math.ceil(-t / 1000)}`;
+    } else if (t <= RECORD_MS) {
+      take.frames.push({ t, ...found });
+      $('status').textContent = 'SIGN NOW';
     } else {
-      frames.push({ t, ...found });
-      statusText.textContent = `Recording: ${frames.length} frames | ${seen}`;
+      const { label, frames } = take;
+      take = null;
+      finishTake(label, frames);
     }
-  } else if (!startButton.disabled) {
-    document.title = seen;
   }
   video.requestVideoFrameCallback(onFrame);
 }
 
-startButton.addEventListener('click', () => {
-  frames = [];
-  startedAt = lastStamp;
-  recording = true;
-  startButton.disabled = true;
-  stopButton.disabled = false;
+$('start').addEventListener('click', () => {
+  if (busy) return;
+  const label = $('label').value;
+  setBusy(true, 'Get ready...');
+  take = { label, frames: [], startedAt: Math.round(performance.now()) + COUNTDOWN_MS };
 });
 
-stopButton.addEventListener('click', () => {
-  if (!recording) return;
-  const seconds = frames.length ? frames[frames.length - 1].t / 1000 : 0;
-  const count = (key) => frames.filter((f) => f[key]).length;
-  finish(`Stopped: ${frames.length} frames in ${seconds.toFixed(1)} s | left ${count('left')}, right ${count('right')}, pose ${count('pose')}`);
+$('undo').addEventListener('click', () => {
+  const removed = samples.pop();
+  setBusy(false, `Removed last "${removed.label}" take. Total ${samples.length}.`);
+});
+
+$('save').addEventListener('click', () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(samples)], { type: 'application/json' }));
+  link.download = `signsync-samples-${Date.now()}.json`;
+  link.click();
+  $('status').textContent = `Saved ${samples.length} takes to Downloads.`;
+});
+
+window.addEventListener('beforeunload', (event) => {
+  if (samples.length) event.preventDefault();
 });
 
 async function init() {
-  statusText.textContent = 'Loading MediaPipe...';
+  setBusy(true, 'Loading MediaPipe...');
   const fileset = await FilesetResolver.forVisionTasks(chrome.runtime.getURL('vendor/mediapipe/wasm'));
   landmarker = await HolisticLandmarker.createFromOptions(fileset, {
     baseOptions: { modelAssetPath: chrome.runtime.getURL('models/holistic_landmarker.task') },
@@ -73,8 +111,8 @@ async function init() {
   });
   video.srcObject = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
   await video.play();
-  finish('Ready.');
+  setBusy(false, 'Ready.');
   video.requestVideoFrameCallback(onFrame);
 }
 
-init().catch((error) => finish(`Error: ${error.message}`));
+init().catch((error) => setBusy(true, `Error: ${error.message}`));
