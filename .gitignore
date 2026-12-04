@@ -4,3 +4,9 @@ __pycache__/
 .env
 .vscode/
 data/
+.pytest_cache/
+node_modules/
+
+desktop.ini
+extension/vendor/
+extension/models/

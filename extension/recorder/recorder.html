@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SignSync Sample Recorder</title>
+</head>
+<body>
+  <h1>SignSync Sample Recorder</h1>
+  <video id="video" width="640" autoplay muted playsinline></video>
+  <p>
+    <select id="label">
+      <option>hello</option><option>help</option><option>yes</option><option>no</option>
+      <option>please</option><option>thank-you</option><option>water</option><option>stop</option>
+      <option>none</option>
+    </select>
+    <button id="start" disabled>Record take</button>
+    <button id="undo" disabled>Delete last</button>
+    <button id="save" disabled>Save file</button>
+  </p>
+  <p id="status" style="font-size: 24px">Loading...</p>
+  <script type="module" src="recorder.js"></script>
+</body>
+</html>
