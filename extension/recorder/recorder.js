@@ -1,3 +1,4 @@
+import { hasHands } from '../lib/segment_caption.js';
 import { FilesetResolver, HolisticLandmarker } from '../vendor/mediapipe/vision_bundle.mjs';
 import { preprocess } from '../lib/preprocess.js';
 
@@ -57,6 +58,7 @@ function finishTake(label, frames) {
   }
   const { final } = preprocess(toRaw(frames));
   samples.push({ label, features: Array.from(final) });
+  sendTestCaption(final, frames.length);
   setBusy(false, `Kept "${label}" #${countFor(label)} (${frames.length} frames, hands in ${withHands}). Total ${samples.length}.`);
 }
 
@@ -116,3 +118,10 @@ async function init() {
 }
 
 init().catch((error) => setBusy(true, `Error: ${error.message}`));
+
+function sendTestCaption(features, count) {
+  const text = hasHands(features)
+    ? `[TEST - no model] Recording received: ${count} frames`
+    : 'No hands detected';
+  chrome.storage.local.set({ caption: { text, at: Date.now() } });
+}
