@@ -1,4 +1,3 @@
-
 {
   "manifest_version": 3,
   "name": "SignSync - ASL Captioning",
@@ -6,6 +5,9 @@
   "description": "Real-time ASL recognition and captioning for video conferencing.",
   "permissions": ["storage", "activeTab"],
   "host_permissions": ["https://meet.google.com/*"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
   "action": {
     "default_popup": "popup/popup.html",
     "default_title": "SignSync"
