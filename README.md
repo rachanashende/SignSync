@@ -1,112 +1,72 @@
 # SignSync
 
-Real-time American Sign Language (ASL) captioning for video conferencing, using MediaPipe and deep learning.
+Real-time American Sign Language (ASL) captioning for video conferencing using MediaPipe and deep learning.
+College mini project, BMS Institute of Technology and Management, CSE, 2026-27.
 
-SignSync is a Chrome extension that recognizes ASL signs from the user's webcam during a Google Meet call and shows them as live captions. Landmark extraction and model inference are designed to run on the user's own device, so no video or landmark data needs to be sent to a server.
+**Status: work in progress.** Capture, preprocessing and the Google Meet caption box work. The trained model is not yet integrated, so captions are clearly labelled test messages.
+The scope is experimental isolated-word recognition, not sentence translation.
 
-> **Status: work in progress.** This is a college mini project (BMS Institute of Technology and Management, CSE, 2026-27). See [Project status](#project-status) for what exists today. Performance figures below are targets, not measured results.
+## Pipeline
 
-## Why
-
-Video platforms caption speech automatically, but none of them recognize or caption sign language. A Deaf ASL user currently has to book an interpreter or type in chat. Public ASL recognition projects mostly stop at a webcam demo, so this project focuses on carrying the pipeline through to a working integration inside a live call.
-
-## How it works
-
-```
-Webcam -> MediaPipe landmarks -> Validation + rolling buffer -> Sequence prep (60 x 149)
-       -> GRU model (TensorFlow.js) -> Prediction filtering -> Caption overlay in Google Meet
-```
-
-1. **Video capture**: the extension reads the webcam feed in the call tab.
-2. **Landmark extraction**: MediaPipe extracts hand, body and face landmarks per frame.
-3. **Validation and buffering**: frames are checked for wrong dimensions, missing values, NaNs and infinities, then added to a rolling buffer of about four seconds.
-4. **Sequence preparation**: the buffer is resampled to a fixed sequence, planned as 60 frames x 149 features. The Python (training) and JavaScript (inference) code must use identical logic.
-5. **Model inference**: a GRU classifier, converted to TensorFlow.js, returns a prediction message `{label, confidence, timestamp}`.
-6. **Prediction filtering**: a confidence threshold, a stability check (provisionally 3 consecutive matching predictions) and duplicate suppression decide what is shown as a caption.
-
-### Planned differentiators
-
-- On-device inference (MediaPipe and TensorFlow.js in the browser, no server).
-- A finished live Google Meet integration, not just a webcam demo.
-- Fingerspelling fallback for signs outside the trained vocabulary (to be confirmed with the team).
-
-### Targets
-
-- Inference roughly every 350 ms.
-- About 15 FPS frame processing.
-
-These are goals to measure during testing. Actual results will be recorded here once available.
-
-## Project status
-
-| Stage | Status |
-|---|---|
-| Repository and environment setup | Done |
-| Sequence shape/dtype check (`validate_sequence.py`) | Done, on dummy data only |
-| Real landmark validation | Not started (needs real data and the agreed feature layout) |
-| Rolling buffer and resampling | Not started |
-| Prediction filtering | Not started |
-| Model training and TensorFlow.js conversion | Not in this repository |
-| Chrome extension and caption overlay | Not in this repository |
-| Google Meet integration and testing | Not started |
+Webcam -> MediaPipe Holistic -> 149 features per frame -> 60-slot sampling -> shoulder normalization
+-> model (pending) -> caption logic -> caption box in Google Meet (on the user's own screen)
 
 ## Team
 
 | Name | Area |
 |---|---|
-| Rachana Shende | Backend: validation, sequence preparation, prediction filtering, integration |
-| Luzain Sara Mansoor | Frontend: Chrome extension, UI, caption overlay |
-| Vaishnavi H | Testing and datasets |
+| Rachana Shende | Validation, preprocessing, recorder page, integration, documentation |
+| Luzain Sara Mansoor | Dataset, landmark extraction, model training and conversion |
+| Vaishnavi H | Extension foundation, testing and datasets |
 
-Guide: Dr. Swetha M S.
+Guide: Dr. Swetha M S
 
-## Open decisions
+## Setup (Windows PowerShell)
 
-These need to be confirmed across the team before building against them:
+    python -m venv .venv
+    .venv\Scripts\activate
+    pip install -r requirements.txt
 
-- Final model input shape (provisionally `(1, 60, 149)`) and feature ordering.
-- Landmark normalization and coordinate conventions.
-- How a missing or undetected landmark is represented.
-- How the four-second buffer is resampled to 60 frames.
-- Model output format and label mapping.
-- Where TensorFlow.js inference runs in the extension (for example an offscreen document).
-- Confidence threshold and stability-filter settings.
+The extension needs these local files, which are not in Git:
 
-## Getting started
+| Location | Content |
+|---|---|
+| extension/vendor/mediapipe/ | vision_bundle.mjs and wasm/ from @mediapipe/tasks-vision 1.3.0 |
+| extension/vendor/tfjs/ | tf.min.js from @tensorflow/tfjs 4.22.0 |
+| extension/models/ | holistic_landmarker.task |
+| extension/restricted_model/ | Model files, only once sharing is cleared |
 
-Requires Python 3.11 or later.
+Then open chrome://extensions, enable Developer mode, and Load unpacked: the extension folder.
+Open Google Meet, enable SignSync, and open chrome-extension://<ID>/recorder/recorder.html.
 
-```bash
-git clone https://github.com/rachanashende/vision-ai.git
-cd vision-ai
+## Tests
 
-python -m venv .venv
-# Windows:  .venv\Scripts\activate
-# macOS/Linux:  source .venv/bin/activate
+Some Python tests compare against the model owner's handoff/ folder, which must be present locally.
 
-pip install -r requirements.txt
-python validate_sequence.py
-```
+    python -m pytest
+    node --test js/segment_caption.test.js
 
-Expected output ends with `Basic validation passed!`. At the moment this checks only that a dummy `(60, 149)` float32 array has the right shape, type and finite values.
+The private fixture checks (tools/check_fixtures.py, js/check_fixtures.js) need team-only data.
 
-## Repository layout
+## Results so far
 
-```
-vision-ai/
-├── validate_sequence.py   # sequence shape/dtype/finite-value check (dummy data)
-├── requirements.txt       # Python dependencies (NumPy so far)
-├── .gitignore
-└── README.md
-```
+| Check | Result |
+|---|---|
+| Python preprocessing vs 8 real webcam fixtures | 8/8, zero error |
+| JavaScript preprocessing vs the same fixtures | 8/8, zero error |
+| Live MediaPipe, single run | 120 frames in 10.1 s (about 11.9 FPS) |
+| 3 s take, single run | 43 frames (about 14 FPS) |
+| 3 s take with Google Meet open, single run | 23 frames (about 7.7 FPS) |
+| Test captions shown in Google Meet | Working |
 
-## Related work
-
-- *Real Time Captioning of Sign Language Gestures in Video Meetings* (arXiv, 2025): a near-identical browser-extension approach.
-- VESIT (Mumbai) 2022 patent: a Chrome extension for Google Meet that translates signs to captions.
-- Open-source MediaPipe landmark-to-sequence models (BiLSTM, GRU, TFLite) for webcam ASL recognition.
-- Sign-Speak: a commercial ASL-English translation product, used as a quality reference.
+The 15 FPS and 350 ms figures in the proposal are targets. Preprocessing parity does not measure recognition accuracy.
 
 ## Privacy
 
-The design keeps all processing on the user's device. This will be verified during testing, including checks that no video or landmark data is stored or transmitted, and the results documented here.
+Landmark extraction and preprocessing run on the device. Network behaviour still needs to be verified in testing.
+Fixtures, recorded samples and model weights must never be committed.
+
+## Note on older modules
+
+validation.py, sequence_buffer.py, prediction_filter.py and their JavaScript ports were built for an
+earlier rolling 4-second design. The current pipeline is preprocess.py and js/preprocess.js.
