@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { captionFor, hasHands } from './segment_caption.js';
+import { captionFor, hasHands } from '../extension/lib/segment_caption.js';
 
 const labels = { index_to_class: ['hello', 'help', 'yes'] };
 

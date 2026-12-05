@@ -43,10 +43,10 @@ Open Google Meet, enable SignSync, and open chrome-extension://<ID>/recorder/rec
 
 Some Python tests compare against the model owner's handoff/ folder, which must be present locally.
 
-    python -m pytest
-    node --test js/segment_caption.test.js
+    python -m pytest tests
+    node --test tests/segment_caption.test.js
 
-The private fixture checks (tools/check_fixtures.py, js/check_fixtures.js) need team-only data.
+The private fixture checks (tools/check_fixtures.py, tools/check_fixtures.js) need team-only data.
 
 ## Results so far
 
@@ -65,8 +65,3 @@ The 15 FPS and 350 ms figures in the proposal are targets. Preprocessing parity 
 
 Landmark extraction and preprocessing run on the device. Network behaviour still needs to be verified in testing.
 Fixtures, recorded samples and model weights must never be committed.
-
-## Note on older modules
-
-validation.py, sequence_buffer.py, prediction_filter.py and their JavaScript ports were built for an
-earlier rolling 4-second design. The current pipeline is preprocess.py and js/preprocess.js.
