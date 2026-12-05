@@ -1,4 +1,4 @@
-import { hasHands } from '../lib/segment_caption.js';
+import { hasHands, captionFor } from '../lib/segment_caption.js';
 import { FilesetResolver, HolisticLandmarker } from '../vendor/mediapipe/vision_bundle.mjs';
 import { preprocess } from '../lib/preprocess.js';
 
@@ -58,7 +58,7 @@ function finishTake(label, frames) {
   }
   const { final } = preprocess(toRaw(frames));
   samples.push({ label, features: Array.from(final) });
-  sendTestCaption(final, frames.length);
+  sendCaption(final, frames.length);
   setBusy(false, `Kept "${label}" #${countFor(label)} (${frames.length} frames, hands in ${withHands}). Total ${samples.length}.`);
 }
 
@@ -123,5 +123,49 @@ function sendTestCaption(features, count) {
   const text = hasHands(features)
     ? `[TEST - no model] Recording received: ${count} frames`
     : 'No hands detected';
+  chrome.storage.local.set({ caption: { text, at: Date.now() } });
+}
+
+let modelPromise;
+
+async function loadModel() {
+  try {
+    const labels = await (await fetch(chrome.runtime.getURL('restricted_model/labels.json'))).json();
+    const model = await tf.loadGraphModel(chrome.runtime.getURL('restricted_model/model.json'));
+    return { model, labels };
+  } catch (error) {
+    console.log('Model not available:', error.message);
+    return null;
+  }
+}
+
+async function predict(model, features) {
+  const x = tf.tensor(features, [1, 60, 149], 'float32');
+  let y;
+  try {
+    y = await model.executeAsync({ landmarks: x }, 'Identity:0');
+    return Array.from(await y.data());
+  } finally {
+    x.dispose();
+    if (y) y.dispose();
+  }
+}
+
+async function sendCaption(features, count) {
+  modelPromise ??= loadModel();
+  const loaded = await modelPromise;
+  if (!loaded) return sendTestCaption(features, count);
+  let text = 'No hands detected';
+  if (hasHands(features)) {
+    try {
+      const result = captionFor(await predict(loaded.model, features), loaded.labels);
+      if (result.status === 'caption') text = `${result.label} (${Math.round(result.confidence * 100)}%)`;
+      else text = result.status === 'unsure' ? 'Unsure - please sign again' : 'Model error';
+    } catch (error) {
+      console.error(error);
+      text = 'Model error';
+    }
+  }
+  $('status').textContent += ` | Caption: ${text}`;
   chrome.storage.local.set({ caption: { text, at: Date.now() } });
 }
