@@ -1,7 +1,7 @@
 // Compare preprocess.js with exported private fixtures. Prints errors only.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { preprocess } from './preprocess.js';
+import { preprocess } from '../extension/lib/preprocess.js';
 
 const TOL = 1e-5;
 const dir = process.argv[2];
