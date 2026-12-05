@@ -10,3 +10,5 @@ node_modules/
 desktop.ini
 extension/vendor/
 extension/models/
+
+extension/restricted_model/

@@ -48,3 +48,10 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
     updateOverlay();
   }
 });
+
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName === "local" && changes.caption) {
+    const box = document.querySelector(`#${OVERLAY_ID} .signsync-caption`);
+    if (box) box.textContent = changes.caption.newValue.text;
+  }
+});
