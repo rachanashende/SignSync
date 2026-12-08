@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.vscode/
+data/
+.pytest_cache/
+node_modules/
+
+desktop.ini
+extension/vendor/
+extension/models/
+
+extension/restricted_model/
+
+# Model owner handoff package: lives on feature/ml-development, kept local here
+handoff/
+
+member3_dec4_reference_only.zip
+ZIP_SHA256.txt
+
+# Member 3 private transfer package: never commit
+member3_private_transfer_20261204.zip
+
+# Submission package output
+dist/

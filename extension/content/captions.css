@@ -1,0 +1,29 @@
+
+#signsync-caption-overlay {
+  position: fixed;
+  z-index: 999999;
+  bottom: 35px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(80%, 650px);
+  padding: 13px 22px;
+  border-radius: 12px;
+  background: rgba(13, 25, 40, 0.94);
+  border: 1px solid #65d6c4;
+  color: white;
+  text-align: center;
+  font-family: Arial, sans-serif;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.35);
+}
+
+#signsync-caption-overlay .signsync-title {
+  color: #65d6c4;
+  font-weight: bold;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+#signsync-caption-overlay .signsync-caption {
+  font-size: 17px;
+  line-height: 1.4;
+}
