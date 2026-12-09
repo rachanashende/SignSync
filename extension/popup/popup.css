@@ -78,3 +78,10 @@ button:disabled {
   color: #7f91a8;
   font-size: 10px;
 }
+
+/* Camera preview button */
+.camera-button {
+  margin-top: 12px;
+  background: #34465e;
+  color: white;
+}

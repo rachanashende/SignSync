@@ -1,58 +1,58 @@
 
 const toggleButton = document.getElementById("toggleButton");
-const statusText = document.getElementById("statusText");
+const cameraButton = document.getElementById("cameraButton");
 const statusDot = document.getElementById("statusDot");
+const statusText = document.getElementById("statusText");
 const helpText = document.getElementById("helpText");
 
-let enabled = false;
-let meetTabAvailable = false;
+async function updatePopup() {
+  try {
+    const result = await chrome.storage.local.get("enabled");
+    const enabled = result.enabled === true;
 
-async function initialize() {
-  const tabs = await chrome.tabs.query({
-    active: true,
-    currentWindow: true
-  });
+    toggleButton.disabled = false;
+    toggleButton.textContent = enabled
+      ? "Disable Captions"
+      : "Enable Captions";
 
-  const tab = tabs[0];
-  meetTabAvailable = Boolean(
-    tab?.url && tab.url.startsWith("https://meet.google.com/")
-  );
+    statusText.textContent = enabled
+      ? "Captions are enabled"
+      : "Captions are disabled";
 
-  const result = await chrome.storage.local.get("enabled");
-  enabled = result.enabled === true;
+    statusDot.classList.toggle("active", enabled);
 
-  if (!meetTabAvailable) {
-    statusText.textContent = "Google Meet not detected";
-    statusDot.classList.remove("active");
-    toggleButton.textContent = "Open Google Meet";
+    helpText.textContent = enabled
+      ? "ASL caption overlay is enabled on Google Meet."
+      : "Enable captions to show the overlay on Google Meet.";
+  } catch (error) {
+    console.error("Unable to read caption status:", error);
+    statusText.textContent = "Unable to check status";
     toggleButton.disabled = true;
-    helpText.textContent = "Open a Google Meet meeting, then reopen SignSync.";
-    return;
   }
-
-  updateInterface();
-  toggleButton.disabled = false;
-}
-
-function updateInterface() {
-  statusText.textContent = enabled ? "SignSync is enabled" : "SignSync is disabled";
-  statusDot.classList.toggle("active", enabled);
-  toggleButton.textContent = enabled ? "Disable SignSync" : "Enable SignSync";
-  helpText.textContent = enabled
-    ? "Caption overlay is ready. Model integration is the next step."
-    : "Enable SignSync to display the caption overlay in Google Meet.";
 }
 
 toggleButton.addEventListener("click", async () => {
-  if (!meetTabAvailable) return;
+  try {
+    const result = await chrome.storage.local.get("enabled");
+    const enabled = result.enabled !== true;
 
-  enabled = !enabled;
-  await chrome.storage.local.set({ enabled });
-  updateInterface();
+    await chrome.storage.local.set({ enabled });
+    await updatePopup();
+  } catch (error) {
+    console.error("Unable to update caption status:", error);
+    helpText.textContent = "Unable to change caption status.";
+  }
 });
 
-initialize().catch((error) => {
-  console.error("SignSync popup error:", error);
-  statusText.textContent = "Unable to load extension";
-  helpText.textContent = "Please reload the extension and try again.";
+cameraButton.addEventListener("click", async () => {
+  try {
+    await chrome.tabs.create({
+      url: chrome.runtime.getURL("camera/camera.html")
+    });
+  } catch (error) {
+    console.error("Unable to open camera:", error);
+    helpText.textContent = "Unable to open camera page.";
+  }
 });
+
+updatePopup();
