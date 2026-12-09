@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { captionFor, hasHands } from '../extension/lib/segment_caption.js';
+import { CAPTION_THRESHOLD, captionFor, hasHands } from '../extension/lib/segment_caption.js';
 
 const labels = { index_to_class: ['hello', 'help', 'yes'] };
 
@@ -10,6 +10,13 @@ test('confident prediction becomes a caption', () => {
 
 test('low confidence is unsure', () => {
   assert.equal(captionFor([0.4, 0.35, 0.25], labels).status, 'unsure');
+});
+
+test('threshold is the 0.60 demo setting and the boundary is inclusive', () => {
+  assert.equal(CAPTION_THRESHOLD, 0.6);
+  assert.equal(captionFor([0.6, 0.3, 0.1], labels).status, 'caption');
+  assert.equal(captionFor([0.59, 0.3, 0.11], labels).status, 'unsure');
+  assert.equal(captionFor([0.65, 0.25, 0.1], labels, 0.7).status, 'unsure'); // explicit threshold still wins
 });
 
 test('bad model output is an error', () => {

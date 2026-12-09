@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SignSync Camera</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 30px;
+      background: #101827;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    h1 {
+      color: #65d6c4;
+    }
+
+    video {
+      width: 100%;
+      max-width: 720px;
+      background: black;
+      border-radius: 12px;
+      transform: scaleX(-1);
+    }
+
+    button {
+      padding: 12px 24px;
+      margin: 15px 5px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    #startButton {
+      background: #65d6c4;
+    }
+
+    #stopButton {
+      background: #e57373;
+      color: white;
+    }
+
+    #status {
+      color: #b8c4d6;
+    }
+  </style>
+</head>
+<body>
+  <h1>SignSync Camera</h1>
+  <p>Live ASL camera capture</p>
+
+  <video id="cameraVideo" autoplay muted playsinline></video>
+
+  <div>
+    <button id="startButton">Start Camera</button>
+    <button id="stopButton" disabled>Stop Camera</button>
+  </div>
+
+  <p id="status">Camera is currently stopped.</p>
+
+  <script src="camera.js"></script>
+</body>
+</html>
