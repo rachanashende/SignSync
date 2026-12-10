@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SignSync Sample Recorder</title>
+</head>
+<body>
+  <h1>SignSync Sample Recorder</h1>
+  <video id="video" width="640" autoplay muted playsinline></video>
+  <p>
+    <select id="label">
+      <option>hello</option><option>help</option><option>yes</option><option>no</option>
+      <option>please</option><option>thank-you</option><option>water</option><option>stop</option>
+      <option>family</option><option>good</option><option>bad</option><option>today</option>
+      <option>none</option>
+    </select>
+    <button id="start" disabled>Record take</button>
+    <button id="undo" disabled>Delete last</button>
+    <button id="save" disabled>Save file</button>
+  </p>
+  <p>
+    Take type (threshold test):
+    <select id="takeType">
+      <option value="correct">correct</option><option value="wrong_sign">wrong_sign</option><option value="idle">idle</option>
+    </select>
+    <button id="saveCsv" disabled>Save threshold CSV</button>
+    <span id="csvCount"></span>
+  </p>
+  <p>
+    <label><input type="checkbox" id="rawExport"> Save raw takes (landmarks only, to the data folder on this computer)</label>
+    <span id="rawStatus"></span>
+  </p>
+  <p id="modelWarning" style="color: #b00020; font-weight: bold" hidden>Model not loaded: takes will NOT be scored (test captions only). See the console (F12).</p>
+  <p id="status" style="font-size: 24px">Loading...</p>
+  <script src="../lib/tf_preload.js"></script><script src="../vendor/tfjs/tf.min.js"></script><script type="module" src="recorder.js"></script>
+</body>
+</html>
