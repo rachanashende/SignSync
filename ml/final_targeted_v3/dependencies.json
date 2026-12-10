@@ -1,0 +1,429 @@
+{
+  "python_modules": [
+    "acquire_asl_citizen",
+    "acquire_phase3_samples",
+    "analyze_landmark_quality",
+    "asl_ctc_runtime",
+    "asl_recording_safety",
+    "asl_skeleton_overlay",
+    "asl_streaming",
+    "auto_asl_webcam",
+    "camera_framing_readiness",
+    "check_asl_citizen_policy_seed42",
+    "check_handoff_imports",
+    "clause_stream_engine",
+    "collect_geometry_trials",
+    "compare_asl_citizen_dropout",
+    "compositional_captions",
+    "ctc_stride2_layers",
+    "diagnose_asl_citizen_stability",
+    "diagnose_asl_webcam",
+    "explore_dataset",
+    "export_final_targeted",
+    "export_integration_samples",
+    "export_motion_contrast",
+    "extract_landmarks_batch",
+    "final_targeted_repair",
+    "five_letter_core",
+    "focused_repair_core",
+    "focused_repair_live",
+    "freeze_live_sprint",
+    "guided_asl_check",
+    "inspect_videos",
+    "motion_contrast_repair",
+    "owner_five_letters",
+    "phase3_metrics",
+    "phase4_word_ablation",
+    "plan_asl_citizen_vocabulary",
+    "prepare_asl_citizen_metadata",
+    "prepare_fsboard_ctc_targets",
+    "prepare_gru_dataset",
+    "quick_six_core",
+    "quick_six_mlp",
+    "quick_six_webcam",
+    "run_asl_citizen_patience",
+    "run_asl_citizen_scheduler",
+    "sanity_check_asl_citizen_40",
+    "shoulder_xy_features",
+    "sprint_ctc_decode",
+    "stage_five_tfjs",
+    "test_asl_citizen_policy_seed42",
+    "test_asl_citizen_scheduler",
+    "test_asl_citizen_webcam",
+    "test_asl_webcam",
+    "test_compositional_captions",
+    "test_final_targeted_repair",
+    "test_landmark_extraction",
+    "test_shoulder_xy_features",
+    "tm_caption_repair",
+    "train_asl_citizen_40",
+    "train_asl_citizen_shoulder_xy",
+    "train_fsboard_ctc_pilot",
+    "train_gru_baseline",
+    "unified_six_engine",
+    "validate_geometry_webcam",
+    "webcam_diagnostic_metrics",
+    "webcam_framing_gate",
+    "word40_eval_core",
+    "word_geometry_motion"
+  ],
+  "local_import_edges": {
+    "check_handoff_imports": [],
+    "test_compositional_captions": [
+      "compositional_captions",
+      "tm_caption_repair"
+    ],
+    "tm_caption_repair": [
+      "collect_geometry_trials",
+      "compositional_captions",
+      "five_letter_core",
+      "focused_repair_core",
+      "focused_repair_live",
+      "motion_contrast_repair",
+      "owner_five_letters",
+      "word40_eval_core",
+      "word_geometry_motion"
+    ],
+    "focused_repair_live": [
+      "clause_stream_engine",
+      "diagnose_asl_webcam",
+      "focused_repair_core",
+      "owner_five_letters",
+      "quick_six_core",
+      "quick_six_webcam",
+      "test_asl_citizen_webcam",
+      "word40_eval_core"
+    ],
+    "owner_five_letters": [
+      "five_letter_core",
+      "phase3_metrics",
+      "word_geometry_motion"
+    ],
+    "word_geometry_motion": [],
+    "phase3_metrics": [],
+    "five_letter_core": [],
+    "diagnose_asl_webcam": [
+      "asl_recording_safety",
+      "test_asl_citizen_webcam",
+      "webcam_diagnostic_metrics"
+    ],
+    "test_asl_citizen_webcam": [
+      "asl_recording_safety",
+      "asl_skeleton_overlay",
+      "export_integration_samples",
+      "extract_landmarks_batch",
+      "prepare_gru_dataset",
+      "shoulder_xy_features",
+      "test_asl_citizen_webcam",
+      "test_asl_webcam",
+      "train_asl_citizen_40",
+      "train_asl_citizen_shoulder_xy"
+    ],
+    "prepare_gru_dataset": [
+      "export_integration_samples",
+      "inspect_videos"
+    ],
+    "inspect_videos": [
+      "explore_dataset"
+    ],
+    "explore_dataset": [],
+    "export_integration_samples": [
+      "analyze_landmark_quality",
+      "inspect_videos"
+    ],
+    "analyze_landmark_quality": [],
+    "extract_landmarks_batch": [
+      "inspect_videos",
+      "test_landmark_extraction"
+    ],
+    "test_landmark_extraction": [],
+    "train_asl_citizen_shoulder_xy": [
+      "check_asl_citizen_policy_seed42",
+      "compare_asl_citizen_dropout",
+      "run_asl_citizen_patience",
+      "shoulder_xy_features",
+      "test_shoulder_xy_features"
+    ],
+    "check_asl_citizen_policy_seed42": [
+      "run_asl_citizen_scheduler",
+      "test_asl_citizen_policy_seed42"
+    ],
+    "test_asl_citizen_policy_seed42": [
+      "check_asl_citizen_policy_seed42"
+    ],
+    "run_asl_citizen_scheduler": [
+      "run_asl_citizen_patience",
+      "test_asl_citizen_scheduler"
+    ],
+    "test_asl_citizen_scheduler": [
+      "diagnose_asl_citizen_stability",
+      "run_asl_citizen_scheduler"
+    ],
+    "diagnose_asl_citizen_stability": [
+      "compare_asl_citizen_dropout"
+    ],
+    "compare_asl_citizen_dropout": [
+      "sanity_check_asl_citizen_40",
+      "train_asl_citizen_40"
+    ],
+    "sanity_check_asl_citizen_40": [
+      "train_asl_citizen_40"
+    ],
+    "train_asl_citizen_40": [
+      "plan_asl_citizen_vocabulary",
+      "train_gru_baseline"
+    ],
+    "plan_asl_citizen_vocabulary": [
+      "acquire_asl_citizen"
+    ],
+    "acquire_asl_citizen": [
+      "inspect_videos",
+      "prepare_asl_citizen_metadata"
+    ],
+    "prepare_asl_citizen_metadata": [],
+    "train_gru_baseline": [
+      "prepare_gru_dataset"
+    ],
+    "run_asl_citizen_patience": [
+      "compare_asl_citizen_dropout"
+    ],
+    "test_shoulder_xy_features": [
+      "shoulder_xy_features"
+    ],
+    "shoulder_xy_features": [
+      "prepare_gru_dataset"
+    ],
+    "test_asl_webcam": [
+      "export_integration_samples",
+      "extract_landmarks_batch",
+      "test_landmark_extraction",
+      "train_gru_baseline"
+    ],
+    "asl_recording_safety": [],
+    "asl_skeleton_overlay": [],
+    "webcam_diagnostic_metrics": [],
+    "clause_stream_engine": [
+      "five_letter_core",
+      "quick_six_core",
+      "quick_six_mlp",
+      "quick_six_webcam",
+      "unified_six_engine",
+      "word40_eval_core"
+    ],
+    "quick_six_mlp": [
+      "quick_six_core",
+      "word40_eval_core"
+    ],
+    "word40_eval_core": [],
+    "quick_six_core": [
+      "collect_geometry_trials",
+      "word_geometry_motion"
+    ],
+    "collect_geometry_trials": [
+      "test_asl_citizen_webcam"
+    ],
+    "quick_six_webcam": [
+      "collect_geometry_trials",
+      "diagnose_asl_webcam",
+      "quick_six_core",
+      "test_asl_citizen_webcam",
+      "word40_eval_core"
+    ],
+    "unified_six_engine": [
+      "asl_streaming",
+      "auto_asl_webcam",
+      "five_letter_core",
+      "owner_five_letters",
+      "quick_six_core",
+      "quick_six_mlp",
+      "quick_six_webcam"
+    ],
+    "asl_streaming": [],
+    "auto_asl_webcam": [
+      "asl_ctc_runtime",
+      "asl_recording_safety",
+      "asl_streaming",
+      "freeze_live_sprint",
+      "guided_asl_check",
+      "test_asl_citizen_webcam",
+      "test_asl_webcam",
+      "validate_geometry_webcam",
+      "webcam_framing_gate",
+      "word_geometry_motion"
+    ],
+    "freeze_live_sprint": [
+      "asl_ctc_runtime",
+      "asl_streaming",
+      "auto_asl_webcam",
+      "guided_asl_check",
+      "webcam_framing_gate"
+    ],
+    "asl_ctc_runtime": [
+      "asl_recording_safety",
+      "ctc_stride2_layers",
+      "phase4_word_ablation",
+      "sprint_ctc_decode",
+      "test_asl_webcam",
+      "train_fsboard_ctc_pilot",
+      "validate_geometry_webcam"
+    ],
+    "ctc_stride2_layers": [],
+    "validate_geometry_webcam": [
+      "asl_recording_safety",
+      "phase4_word_ablation",
+      "test_asl_citizen_webcam",
+      "webcam_diagnostic_metrics",
+      "word_geometry_motion"
+    ],
+    "phase4_word_ablation": [
+      "acquire_phase3_samples",
+      "export_integration_samples",
+      "train_asl_citizen_40",
+      "train_gru_baseline"
+    ],
+    "acquire_phase3_samples": [
+      "inspect_videos"
+    ],
+    "sprint_ctc_decode": [],
+    "train_fsboard_ctc_pilot": [
+      "acquire_phase3_samples",
+      "phase3_metrics",
+      "phase4_word_ablation",
+      "prepare_fsboard_ctc_targets"
+    ],
+    "prepare_fsboard_ctc_targets": [],
+    "guided_asl_check": [],
+    "webcam_framing_gate": [
+      "camera_framing_readiness"
+    ],
+    "camera_framing_readiness": [],
+    "focused_repair_core": [
+      "collect_geometry_trials",
+      "five_letter_core",
+      "owner_five_letters",
+      "quick_six_core",
+      "quick_six_mlp",
+      "unified_six_engine",
+      "word40_eval_core",
+      "word_geometry_motion"
+    ],
+    "compositional_captions": [
+      "clause_stream_engine"
+    ],
+    "motion_contrast_repair": [
+      "clause_stream_engine",
+      "collect_geometry_trials",
+      "five_letter_core",
+      "focused_repair_core",
+      "focused_repair_live",
+      "owner_five_letters",
+      "quick_six_core",
+      "quick_six_webcam",
+      "word40_eval_core",
+      "word_geometry_motion"
+    ],
+    "export_motion_contrast": [
+      "collect_geometry_trials",
+      "compositional_captions",
+      "motion_contrast_repair",
+      "stage_five_tfjs",
+      "word40_eval_core"
+    ],
+    "stage_five_tfjs": [
+      "owner_five_letters"
+    ],
+    "export_final_targeted": [
+      "collect_geometry_trials",
+      "export_motion_contrast",
+      "final_targeted_repair",
+      "motion_contrast_repair",
+      "owner_five_letters",
+      "word40_eval_core",
+      "word_geometry_motion"
+    ],
+    "final_targeted_repair": [
+      "clause_stream_engine",
+      "collect_geometry_trials",
+      "compositional_captions",
+      "five_letter_core",
+      "focused_repair_core",
+      "focused_repair_live",
+      "motion_contrast_repair",
+      "owner_five_letters",
+      "quick_six_webcam",
+      "tm_caption_repair",
+      "word40_eval_core",
+      "word_geometry_motion"
+    ],
+    "test_final_targeted_repair": [
+      "clause_stream_engine",
+      "compositional_captions",
+      "final_targeted_repair"
+    ]
+  },
+  "external_imports": [
+    "argparse",
+    "collections",
+    "concurrent",
+    "copy",
+    "csv",
+    "cv2",
+    "dataclasses",
+    "datetime",
+    "hashlib",
+    "importlib",
+    "inspect",
+    "io",
+    "itertools",
+    "json",
+    "math",
+    "matplotlib",
+    "mediapipe",
+    "msvcrt",
+    "numpy",
+    "os",
+    "pandas",
+    "pathlib",
+    "platform",
+    "random",
+    "re",
+    "shutil",
+    "socket",
+    "subprocess",
+    "sys",
+    "tempfile",
+    "tensorflow",
+    "time",
+    "traceback",
+    "types",
+    "unittest",
+    "urllib",
+    "uuid",
+    "zipfile",
+    "zlib"
+  ],
+  "python_version": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "installed_package_versions": {
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "tensorflow": "2.21.0",
+    "mediapipe": "1.2.2",
+    "opencv-python": "5.0.0.93",
+    "matplotlib": "3.11.2"
+  },
+  "JS": {
+    "files": 17,
+    "missing": []
+  },
+  "dynamic_import_sites": [
+    {
+      "module": "check_handoff_imports",
+      "line": 15,
+      "expression": "importlib.import_module(name)"
+    }
+  ],
+  "optional_windows_only": [
+    "msvcrt"
+  ],
+  "node": "Existing installed Node; TF.js4.22.0 supplied by extension, not vendored"
+}

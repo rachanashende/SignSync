@@ -1,0 +1,25 @@
+// Camera/model-free tests for the staged module graph and async state wiring.
+import assert from 'node:assert/strict';
+import {FinalV3Runtime,frameFromLandmarks,blendTM,loadFinalV3} from './runtime.mjs';
+let checks=0,calls=0;const updates=[];
+const tf={tensor(){calls++;throw Error('No real model invocation allowed in these tests');}};
+const runtime=new FinalV3Runtime(tf,{},r=>updates.push(r));
+const absent=frameFromLandmarks({},0);assert.equal(absent.pose_landmarks.length,33);assert.equal(absent.left_hand_present,false);checks++;
+await runtime.observe(absent,640,480);assert.equal(calls,0);assert.equal(updates.at(-1).status,'IDLE/NO HANDS');checks++;
+runtime.push('COLLEGE','six',.9);const prior=runtime.tokens.length;
+await runtime.observe(frameFromLandmarks({},100),640,480);assert.equal(runtime.tokens.length,prior);checks++;
+assert.throws(()=>frameFromLandmarks({inferenceOk:false,rightHand:[]},200));checks++;
+await assert.rejects(runtime.observe(frameFromLandmarks({},100),640,480),/increasing/);checks++;
+const merged=blendTM([.01,.01,.01,.5,.01,.01,.45],[.95,.04,.01]);assert.equal(merged.indexOf(Math.max(...merged)),3);assert.ok(Math.abs(merged.reduce((a,b)=>a+b,0)-1)<1e-6);checks++;
+const old=[.01,.01,.92,.01,.01,.01,.03];assert.deepEqual(blendTM(old,[.9,.05,.05]),old);checks++;
+await assert.rejects(loadFinalV3(tf,{},()=>{}),/clearance/);assert.equal(calls,0);checks++;
+runtime.reset();let finish;
+runtime.window=()=>new Promise(resolve=>{finish=resolve;});
+const points=Array.from({length:21},(_,i)=>[.4+i*.003,.4+i*.002,0]);
+for(let i=0;i<8;i++)await runtime.observe(frameFromLandmarks({rightHand:points},i*100),640,480);
+assert.equal(runtime.busy,true);checks++;
+await runtime.observe(frameFromLandmarks({},800),640,480);
+finish({start_ms:0,end_ms:700,contrast:{accepted:true,predicted_label:'TODAY'},routed:{accepted:true,token:'TODAY',source:'targeted_overlay',confidence:1}});
+await new Promise(resolve=>setTimeout(resolve,0));assert.equal(runtime.tokens.length,0);assert.equal(runtime.gate.idle,true);checks++;
+assert.equal(calls,0);checks++;
+console.log(JSON.stringify({passed:true,checks,actualCameraOpened:false,actualModelInference:false,scope:'Synthetic unit wiring, not ASL accuracy or extension acceptance'}));

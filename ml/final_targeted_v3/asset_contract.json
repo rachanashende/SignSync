@@ -1,0 +1,155 @@
+{
+  "version": "FINAL_TARGETED_V3_COMPLETE_SOURCE",
+  "lanes": [
+    {
+      "lane": "word40",
+      "model_type": "graph",
+      "input_shape": [
+        null,
+        60,
+        471
+      ],
+      "output_shape": [
+        null,
+        40
+      ],
+      "labels": [
+        "again",
+        "bad",
+        "before",
+        "book",
+        "chair",
+        "clothes",
+        "computer",
+        "drink",
+        "family",
+        "friend",
+        "go",
+        "good",
+        "hello",
+        "help",
+        "home",
+        "know",
+        "like",
+        "me",
+        "name",
+        "need",
+        "no",
+        "please",
+        "school",
+        "sorry",
+        "start",
+        "stop",
+        "thank-you",
+        "time",
+        "today",
+        "tomorrow",
+        "understand",
+        "wait",
+        "water",
+        "when",
+        "where",
+        "who",
+        "why",
+        "work",
+        "yes",
+        "you"
+      ]
+    },
+    {
+      "lane": "personal11",
+      "model_type": "layers",
+      "input_shape": [
+        null,
+        1375
+      ],
+      "output_shape": [
+        null,
+        11
+      ],
+      "labels": [
+        "MORNING",
+        "EIGHT",
+        "THIRTY",
+        "ARRIVE",
+        "AT_LOCATION",
+        "COLLEGE",
+        "OTHER",
+        "IDLE",
+        "THREE",
+        "TODAY",
+        "ME"
+      ]
+    },
+    {
+      "lane": "overlay16",
+      "model_type": "layers",
+      "input_shape": [
+        null,
+        1959
+      ],
+      "output_shape": [
+        null,
+        16
+      ],
+      "labels": [
+        "B",
+        "M",
+        "S",
+        "I",
+        "T",
+        "THREE",
+        "THIRTY",
+        "AT_LOCATION",
+        "OTHER",
+        "IDLE",
+        "TODAY",
+        "ME",
+        "ARRIVE",
+        "EIGHT",
+        "MORNING",
+        "COLLEGE"
+      ]
+    },
+    {
+      "lane": "letters7",
+      "model_type": "layers",
+      "input_shape": [
+        null,
+        288
+      ],
+      "output_shape": [
+        null,
+        7
+      ],
+      "labels": [
+        "<blank>",
+        "<other>",
+        "B",
+        "M",
+        "S",
+        "I",
+        "T"
+      ]
+    },
+    {
+      "lane": "tm_pair3",
+      "model_type": "layers",
+      "input_shape": [
+        null,
+        288
+      ],
+      "output_shape": [
+        null,
+        3
+      ],
+      "labels": [
+        "M",
+        "T",
+        "OTHER"
+      ]
+    }
+  ],
+  "weights_or_learned_normalization_in_public_package": false,
+  "all_model_transfers_authorized": false
+}

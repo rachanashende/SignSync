@@ -1,0 +1,21 @@
+{
+  "version": "PERSONAL_FIVE_LETTERS_v1_EXPERIMENTAL",
+  "index_to_class": [
+    "<blank>",
+    "<other>",
+    "B",
+    "M",
+    "S",
+    "I",
+    "T"
+  ],
+  "class_to_index": {
+    "<blank>": 0,
+    "<other>": 1,
+    "B": 2,
+    "M": 3,
+    "S": 4,
+    "I": 5,
+    "T": 6
+  }
+}

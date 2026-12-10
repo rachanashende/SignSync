@@ -1,0 +1,21 @@
+// Exact existing NumPy Dense weights -> TF.js LayersModel; no training/install.
+const fs=require('node:fs'),path=require('node:path');
+(async()=>{
+ const root=path.resolve(process.argv[2]),config=JSON.parse(fs.readFileSync(path.join(root,'runtime.json')));
+ const tf=require(config.tfjs_bundle);await tf.setBackend('cpu');await tf.ready();
+ const w=JSON.parse(fs.readFileSync(path.join(root,'weights.json'))),out=path.join(root,'tfjs');
+ if(fs.existsSync(out))throw Error('Previous export preserved');
+ const model=tf.sequential({name:'personal_six_mlp1375_experimental'});
+ model.add(tf.layers.dense({name:'six_hidden',inputShape:[1375],units:32,activation:'relu'}));
+ model.add(tf.layers.dense({name:'six_probabilities',units:8,activation:'softmax'}));
+ const weights=[tf.tensor2d(w.w1),tf.tensor1d(w.b1),tf.tensor2d(w.w2),tf.tensor1d(w.b2)];model.setWeights(weights);weights.forEach(t=>t.dispose());
+ fs.mkdirSync(out);
+ await model.save(tf.io.withSaveHandler(async a=>{
+  const data=Array.isArray(a.weightData)?Buffer.concat(a.weightData.map(b=>Buffer.from(b))):Buffer.from(a.weightData);
+  fs.writeFileSync(path.join(out,'group1-shard1of1.bin'),data,{flag:'wx'});
+  fs.writeFileSync(path.join(out,'model.json'),JSON.stringify({format:'layers-model',generatedBy:'TensorFlow.js '+tf.version.tfjs,
+    convertedBy:'Exact local Dense bridge; no retraining',modelTopology:a.modelTopology,weightsManifest:[{paths:['group1-shard1of1.bin'],weights:a.weightSpecs}]}),{flag:'wx'});
+  return {modelArtifactsInfo:tf.io.getModelArtifactsInfoForJSON(a)};
+ }));
+ console.log(JSON.stringify({export:out,input:model.inputs[0].shape,output:model.outputs[0].shape,tfjs:tf.version.tfjs}));model.dispose();
+})().catch(e=>{console.error(e);process.exitCode=1});

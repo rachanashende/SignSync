@@ -1,0 +1,38 @@
+{
+  "index_to_class": [
+    "B",
+    "M",
+    "S",
+    "I",
+    "T",
+    "THREE",
+    "THIRTY",
+    "AT_LOCATION",
+    "OTHER",
+    "IDLE",
+    "TODAY",
+    "ME",
+    "ARRIVE",
+    "EIGHT",
+    "MORNING",
+    "COLLEGE"
+  ],
+  "class_to_index": {
+    "B": 0,
+    "M": 1,
+    "S": 2,
+    "I": 3,
+    "T": 4,
+    "THREE": 5,
+    "THIRTY": 6,
+    "AT_LOCATION": 7,
+    "OTHER": 8,
+    "IDLE": 9,
+    "TODAY": 10,
+    "ME": 11,
+    "ARRIVE": 12,
+    "EIGHT": 13,
+    "MORNING": 14,
+    "COLLEGE": 15
+  }
+}

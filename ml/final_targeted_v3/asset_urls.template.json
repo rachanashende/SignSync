@@ -1,0 +1,75 @@
+{
+  "word": {
+    "authorizedForThisUse": false,
+    "modelUrl": "models/final_v3/word40/model.json",
+    "labelsUrl": "ml/final_targeted_v3/labels/word40.json",
+    "scaleUrl": "models/final_v3/word40/train_scale.json"
+  },
+  "personal": {
+    "authorizedForThisUse": false,
+    "modelUrl": "models/final_v3/personal11/model.json",
+    "labelsUrl": "ml/final_targeted_v3/labels/personal11.json",
+    "normalizationUrl": "models/final_v3/personal11/normalization.json"
+  },
+  "overlay": {
+    "authorizedForThisUse": false,
+    "modelUrl": "models/final_v3/overlay16/model.json",
+    "labelsUrl": "ml/final_targeted_v3/labels/overlay16.json",
+    "normalizationUrl": "models/final_v3/overlay16/normalization.json",
+    "decisionUrl": "models/final_v3/overlay16/decision_config.json"
+  },
+  "letters": {
+    "authorizedForThisUse": false,
+    "modelUrl": "models/final_v3/letters7/model.json",
+    "labelsUrl": "ml/final_targeted_v3/labels/letters7.json",
+    "normalizationUrl": "models/final_v3/letters7/normalization.json"
+  },
+  "pair": {
+    "authorizedForThisUse": false,
+    "modelUrl": "models/final_v3/tm_pair3/model.json",
+    "labelsUrl": "ml/final_targeted_v3/labels/tm_pair3.json",
+    "normalizationUrl": "models/final_v3/tm_pair3/normalization.json"
+  },
+  "expectedWordLabels": [
+    "again",
+    "bad",
+    "before",
+    "book",
+    "chair",
+    "clothes",
+    "computer",
+    "drink",
+    "family",
+    "friend",
+    "go",
+    "good",
+    "hello",
+    "help",
+    "home",
+    "know",
+    "like",
+    "me",
+    "name",
+    "need",
+    "no",
+    "please",
+    "school",
+    "sorry",
+    "start",
+    "stop",
+    "thank-you",
+    "time",
+    "today",
+    "tomorrow",
+    "understand",
+    "wait",
+    "water",
+    "when",
+    "where",
+    "who",
+    "why",
+    "work",
+    "yes",
+    "you"
+  ]
+}
